@@ -12,7 +12,17 @@ export function setupMobile() {
   // No "save image / copy" menu on long-press.
   document.addEventListener('contextmenu', (e) => { if (touch) e.preventDefault(); });
   // Keep the page from scrolling under the game.
-  document.addEventListener('touchmove', (e) => { if (!e.target.closest('.body, .roster-grid, .modal-card')) e.preventDefault(); }, { passive: false });
+  // Lists that can scroll (shop, album, journal, decorate drawer, popups…) still scroll.
+  document.addEventListener('touchmove', (e) => { if (e.cancelable && (e.target.closest?.('canvas, .scene-wrap') || !inScroller(e.target))) e.preventDefault(); }, { passive: false });
+}
+
+// Is the touch inside something that can actually scroll (up/down or sideways)?
+function inScroller(node) {
+  for (let n = node instanceof Element ? node : node?.parentElement; n && n !== document.body; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    if ((/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) || (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1)) return true;
+  }
+  return false;
 }
 
 let deferredPrompt = null;

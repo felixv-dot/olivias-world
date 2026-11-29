@@ -204,20 +204,46 @@ export function sceneScreen(app, ctx, def) {
   }
 
   // ---------- drag & tap ----------
+  // Which item is really under the finger? Something actually drawn there always wins over
+  // the invisible bigger tap zone that small things get (so a lamp's zone can't steal the laptop's tap).
+  const itemOfEl = new WeakMap();
+  function pickItem(e) {
+    let zone = null; // a small thing's invisible zone we passed on the way down
+    for (const n of document.elementsFromPoint(e.clientX, e.clientY)) {
+      if (n === wrap) break;
+      if (n instanceof SVGElement && !(n instanceof SVGSVGElement)) {
+        const box = n.closest('.item'), found = box && itemOfEl.get(box);
+        if (!found) continue;
+        // drawn small things always win; a drawn big thing loses to a small thing's zone above it
+        return found.el.classList.contains('small') || !zone ? found : zone;
+      }
+      if (!zone && n.classList?.contains('small')) zone = itemOfEl.get(n) || null;
+    }
+    return zone;
+  }
   function attach(it) {
+    itemOfEl.set(it.el, it);
     it.el.addEventListener('pointerdown', (e) => {
+      const real = pickItem(e);
+      if (real && real !== it) { e.stopPropagation(); real.onDown(e); return; }
+      it.onDown(e);
+    });
+    it.onDown = (e) => {
       e.preventDefault();
       const [sx, sy] = toScene(e);
-      const start = { sx, sy, x: it.x, y: it.y, gx: it.gx, gy: it.gy, moved: false };
+      const start = { sx, sy, cx: e.clientX, cy: e.clientY, cam: camX, x: it.x, y: it.y, gx: it.gx, gy: it.gy, moved: false };
       it.el.setPointerCapture(e.pointerId);
       const canDrag = it.def.drag !== false;
       if (canDrag && !it.def.floor) { it.lifted = true; it.z = 9000 + (++topZ % 900); place(it); }
       const move = (ev) => {
         const [mx, my] = toScene(ev);
-        if (!start.moved && Math.hypot(mx - sx, my - sy) > 8) {
+        // A tap may wobble a little: only count it as a drag after 10 real screen pixels.
+        if (!start.moved && Math.hypot(ev.clientX - start.cx, ev.clientY - start.cy) > 10) {
           start.moved = true;
           if (canDrag) { it.el.classList.add('dragging'); sfx.pick(); }
         }
+        // Swiping on something that can't be moved (a house on the map) scrolls a wide scene.
+        if (start.moved && !canDrag && maxCam > 0) { camX = start.cam - (ev.clientX - start.cx); fit(); return; }
         if (start.moved && canDrag && maxCam > 0) {
           const r = wrap.getBoundingClientRect();
           if (ev.clientX < r.left + 60 && camX > 0) { panBy(-14); }
@@ -270,7 +296,7 @@ export function sceneScreen(app, ctx, def) {
       it.el.addEventListener('pointermove', move);
       it.el.addEventListener('pointerup', up);
       it.el.addEventListener('pointercancel', up);
-    });
+    };
   }
 
   // ---------- characters ----------

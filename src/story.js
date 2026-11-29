@@ -55,6 +55,7 @@ function addThingFor(api, s) { const q = QUESTS.find((x) => x.steps.includes(s))
 
 // Called by the scene engine when you enter a place.
 export function enterScene(api, def) {
+  busy = false;
   if (def.isMap) return;
   refreshMarks(api, def.id);
   announceNew(api);
@@ -203,10 +204,12 @@ function nameOf(c) {
 }
 
 let busy = false; // one conversation at a time
+// Busy only while a dialogue or popup is really on screen (leaving a place mid-talk must not lock taps).
+const isBusy = () => busy && !!document.querySelector('.dialog, .modal');
 
 // Tapped a character. Returns true when the story took over.
 export function onTalk(api, sceneId, npcId) {
-  if (busy) return true;
+  if (isBusy()) return true;
   const hit = stepsHere(sceneId).find(({ s }) => (s.type === 'talk' || s.type === 'give') && s.npc === npcId);
   if (!hit) return false;
   const { q, s } = hit;
@@ -222,14 +225,14 @@ export function onTalk(api, sceneId, npcId) {
 // Gave something to a character (after the normal eat/wear reaction).
 export function onGive(api, sceneId, npcId, kind) {
   const hit = stepsHere(sceneId).find(({ s }) => s.type === 'give' && s.npc === npcId && s.kind === kind);
-  if (!hit || busy) return;
+  if (!hit || isBusy()) return;
   busy = true;
   api.later(() => dialogue(api.root, { ...npcInfo(api, npcId), lines: hit.s.say }).then(() => advance(api, hit.q, sceneId)).finally(() => { busy = false; }), 700);
 }
 
 // Tapped an item. Returns true when the story took over.
 export function onItemTap(api, sceneId, it) {
-  if (busy) return true;
+  if (isBusy()) return true;
   if (it.def.storyFind) {
     const [, qid, si] = it.id.split('-');
     const q = QUESTS.find((x) => x.id === qid);

@@ -205,7 +205,7 @@ export const ROOM = {
       } }),
     // small things: drag them around and onto the bed, desk or nightstand
     I('laptop', 2.9, 0.25, 0.5, 0.36, laptop, { small: true, gz: 82, data: { on: false }, onTap: (it, api) => { it.data.on = !it.data.on; api.setArt(it); api.sfx.click(); } }),
-    I('mug', 4.0, 0.4, 0.2, 0.2, mug, { small: true, gz: 82 }),
+    I('mug', 3.6, 0.55, 0.2, 0.2, mug, { small: true, gz: 82 }),
     I('desklamp', 2.55, 0.2, 0.3, 0.3, deskLamp, { small: true, gz: 82, data: { on: false }, onTap: (it, api) => { it.data.on = !it.data.on; api.setArt(it); api.sfx.click(); } }),
     I('plushie', 0.4, 5.4, 0.4, 0.4, plushie, { small: true, gz: 52, onTap: (it, api) => { it.el.classList.remove('boing'); void it.el.offsetWidth; it.el.classList.add('boing'); api.bubble(it.x + it.w / 2, it.y, '♥'); } }),
     I('books', 0.35, 3.75, 0.4, 0.3, books, { small: true, gz: 60 }),

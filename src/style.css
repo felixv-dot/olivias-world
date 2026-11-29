@@ -125,8 +125,7 @@ button { font-family: inherit; }
 @keyframes float { 0%, 100% { margin-top: -6px; } 50% { margin-top: 6px; } }
 .planet-art { width: 100%; height: 100%; }
 .planet-art svg { width: 100%; height: 100%; overflow: visible; }
-.planet.open .planet-art { animation: spin-glow 3s ease-in-out infinite; }
-@keyframes spin-glow { 0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 230, 140, 0.5)); } 50% { filter: drop-shadow(0 0 22px rgba(255, 230, 140, 0.9)); } }
+.planet.open .planet-art { filter: drop-shadow(0 0 16px rgba(255, 230, 140, 0.75)); } /* static glow: animating a filter redraws every frame */
 .planet.locked .planet-art { filter: grayscale(0.55) brightness(0.75); }
 .lock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: calc(var(--size) * 0.28); }
 .planet-name {
@@ -160,13 +159,17 @@ button { font-family: inherit; }
 .wb { border: 0; background: none; font-size: 18px; width: 38px; height: 32px; border-radius: 999px; cursor: pointer; opacity: 0.55; }
 .wb.on { background: #fff; opacity: 1; box-shadow: 0 1px 0 #C9BCEB; }
 
-.scene-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #2A2350; }
+.scene-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #2A2350; touch-action: none; }
 .scene { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; }
 .scene-bg, .scene-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene-fx { position: absolute; inset: 0; pointer-events: none; z-index: 9000; }
 .item { position: absolute; touch-action: none; cursor: grab; }
 .item.fixed { cursor: pointer; }
 .item > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Taps land only on what is actually drawn, not on the empty corners of an item's box,
+   so a tall lamp or plant no longer blocks taps on the things behind it. Small things keep a bigger hit area (::before). */
+.item, .item > svg { pointer-events: none; }
+.item > svg > * { pointer-events: visiblePainted; } /* deeper shapes inherit this but may opt out with pointer-events="none" */
 .item.dragging { cursor: grabbing; filter: drop-shadow(0 14px 10px rgba(42, 35, 80, 0.25)); transform: scale(1.04); }
 .item.pop { animation: pop 0.35s ease-out; }
 .item.place { transition: transform 0.2s; }
@@ -174,7 +177,7 @@ button { font-family: inherit; }
 .item.press { transform: scale(0.94); }
 .item.boing { animation: boing 0.5s; }
 .item.bounce { animation: bounce 0.8s; }
-.item.star > svg { animation: star-glow 1.6s ease-in-out infinite; }
+.item.star > svg { animation: star-glow 1.6s ease-in-out infinite; filter: drop-shadow(0 0 10px #FFE58A); will-change: transform; }
 .item.star.collect { animation: collect 0.6s forwards; }
 .machine .stream { display: none; }
 .machine.pouring .stream { display: inline; animation: pour 0.3s linear infinite; }
@@ -184,7 +187,7 @@ button { font-family: inherit; }
 @keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes boing { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.15, 0.85); } 60% { transform: scale(0.92, 1.1); } }
 @keyframes bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-140px) rotate(160deg); } 55% { transform: translateY(0) rotate(300deg); } 75% { transform: translateY(-40px) rotate(340deg); } }
-@keyframes star-glow { 0%, 100% { transform: scale(1) rotate(-6deg); filter: drop-shadow(0 0 6px #FFE58A); } 50% { transform: scale(1.12) rotate(6deg); filter: drop-shadow(0 0 16px #FFE58A); } }
+@keyframes star-glow { 0%, 100% { transform: scale(1) rotate(-6deg); } 50% { transform: scale(1.12) rotate(6deg); } }
 @keyframes collect { to { transform: translateY(-160px) scale(1.8); opacity: 0; } }
 @keyframes pour { from { opacity: 0.7; } to { opacity: 1; } }
 @keyframes steam { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(-5px); opacity: 0.25; } }
@@ -245,7 +248,7 @@ button { font-family: inherit; }
 /* ---------- richer scenes: animations ---------- */
 .tb-btn.icon { padding: 6px 9px; font-size: 16px; }
 .item.food > svg, .item.wearable > svg { filter: drop-shadow(0 4px 3px rgba(42, 35, 80, 0.18)); }
-.item.wearable > svg { animation: wobble 2.4s ease-in-out infinite; }
+.item.wearable > svg { animation: wobble 2.4s ease-in-out infinite; will-change: transform; }
 @keyframes wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 .item.hanger { transition: transform 0.15s; }
 .item.hanger:hover { transform: translateY(-4px); }
@@ -425,7 +428,7 @@ button { font-family: inherit; }
 
 /* ---------- phones held sideways ---------- */
 body { -webkit-touch-callout: none; }
-.item.small::before { content: ''; position: absolute; inset: -22px; }
+.item.small::before { content: ''; position: absolute; inset: -22px; pointer-events: auto; }
 .rotate-hint {
   display: none; position: absolute; inset: 0; z-index: 100; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   background: #2A2350; color: #fff; font-size: 20px; font-weight: 600; text-align: center; padding: 24px;
@@ -545,14 +548,13 @@ body { -webkit-touch-callout: none; }
 /* ---------- more grown-up look: light, shadow, texture ---------- */
 .scene-light { position: absolute; inset: 0; z-index: 8999; pointer-events: none; }
 .scene-light::after {
-  content: ''; position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: multiply;
+  content: ''; position: absolute; inset: 0; opacity: 0.07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .6 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .scene-light.indoor {
   background:
     radial-gradient(ellipse 70% 60% at 28% 12%, rgba(255, 238, 205, 0.38), transparent 65%),
     linear-gradient(to bottom, rgba(46, 34, 80, 0.16), transparent 22%, transparent 63%, rgba(46, 34, 80, 0.16) 69%, transparent 77%, transparent 88%, rgba(46, 34, 80, 0.14));
-  mix-blend-mode: soft-light;
 }
 .scene-light.indoor::before {
   content: ''; position: absolute; inset: 0;
@@ -562,20 +564,19 @@ body { -webkit-touch-callout: none; }
   background:
     radial-gradient(ellipse 60% 55% at 86% 8%, rgba(255, 244, 210, 0.45), transparent 70%),
     linear-gradient(to bottom, transparent 70%, rgba(46, 34, 80, 0.10));
-  mix-blend-mode: soft-light;
 }
 .scene-light.outdoor::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 130% 100% at 50% 40%, transparent 65%, rgba(30, 24, 60, 0.18) 100%); }
 .scene-light.night { background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(10, 8, 40, 0.35) 100%); }
 .item:not(.fixed):not(.place):not(.avatar-item) > svg { filter: drop-shadow(0 7px 5px rgba(42, 35, 80, 0.16)); }
 .item.fixed:not(.place) > svg { filter: drop-shadow(0 4px 4px rgba(42, 35, 80, 0.12)); }
 .item.place > svg { filter: drop-shadow(0 10px 8px rgba(42, 35, 80, 0.22)); }
-.item.avatar-item > svg { filter: drop-shadow(0 6px 6px rgba(42, 35, 80, 0.14)); }
+.item.avatar-item > svg { filter: none; }
 .bubble { border-width: 2px; box-shadow: 0 6px 14px rgba(42, 35, 80, 0.18); font-weight: 500; }
 .bubble::after { border-right-width: 2px; border-bottom-width: 2px; }
 @media (max-height: 520px) { .item:not(.fixed):not(.place):not(.avatar-item) > svg { filter: drop-shadow(0 5px 3px rgba(42, 35, 80, 0.16)); } }
 
 /* stronger light & depth (overrides above) */
-.scene { filter: saturate(0.93) contrast(1.03); }
+/* (no filter on the whole scene: it forced a full redraw on every animation frame) */
 .scene-light.indoor {
   mix-blend-mode: normal;
   background:
@@ -597,4 +598,4 @@ body { -webkit-touch-callout: none; }
 }
 .wheel-spin { animation: sunspin 24s linear infinite; }
 .scene-light.iso { background: radial-gradient(ellipse 120% 95% at 50% 45%, transparent 60%, rgba(46, 34, 80, 0.16) 100%); }
-.scene-light.iso::after { opacity: 0.1; }
+.scene-light.iso::after { opacity: 0.05; }

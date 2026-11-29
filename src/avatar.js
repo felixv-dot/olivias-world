@@ -462,23 +462,29 @@ export function render(look, { className = '' } = {}) {
 
 // ---------- idle animation: breathing, head tilt, blinking; call happy() on tap ----------
 export function animate(getSvg, { pivot = [210, 330], hop: hopH = 30 } = {}) {
-  const st = { hop: -10, nextBlink: 1.5, blinkEnd: 0, alive: true };
-  function tick() {
+  const st = { hop: -10, nextBlink: 1.5, blinkEnd: 0, alive: true, last: 0, svg: null, parts: null };
+  // ~30 frames a second is plenty for breathing and blinking, and halves the work on phones.
+  function tick(now = performance.now()) {
     if (!st.alive) return;
-    const svg = getSvg();
-    if (svg) {
-      const t = performance.now() / 1000;
-      const h = t - st.hop;
-      const hop = h >= 0 && h < 0.6 ? -Math.sin((h / 0.6) * Math.PI) * hopH : 0;
-      const breathe = Math.sin(t * 2) * 1.5;
-      const headT = `translate(0 ${(hop + breathe).toFixed(2)}) rotate(${(Math.sin(t * 0.8) * 2.5).toFixed(2)} ${pivot[0]} ${pivot[1]})`;
-      svg.querySelector('.body')?.setAttribute('transform', `translate(0 ${(hop + breathe * 0.3).toFixed(2)})`);
-      svg.querySelector('.head')?.setAttribute('transform', headT);
-      svg.querySelector('.headBack')?.setAttribute('transform', headT);
-      if (t > st.nextBlink) { st.blinkEnd = t + 0.14; st.nextBlink = t + 2.4 + Math.random() * 3; }
-      svg.classList.toggle('happy', t < st.blinkEnd || (h >= 0 && h < 1.3));
-    }
     requestAnimationFrame(tick);
+    if (now - st.last < 32) return;
+    st.last = now;
+    const svg = getSvg();
+    if (!svg) return;
+    if (!svg.isConnected) return; // not on screen (yet): nothing to draw
+    if (svg !== st.svg) { st.svg = svg; st.parts = [svg.querySelector('.body'), svg.querySelector('.head'), svg.querySelector('.headBack')]; }
+    const [body, head, headBack] = st.parts;
+    const t = now / 1000;
+    const h = t - st.hop;
+    const hop = h >= 0 && h < 0.6 ? -Math.sin((h / 0.6) * Math.PI) * hopH : 0;
+    const breathe = Math.sin(t * 2) * 1.5;
+    const headT = `translate(0 ${(hop + breathe).toFixed(1)}) rotate(${(Math.sin(t * 0.8) * 2.5).toFixed(1)} ${pivot[0]} ${pivot[1]})`;
+    body?.setAttribute('transform', `translate(0 ${(hop + breathe * 0.3).toFixed(1)})`);
+    head?.setAttribute('transform', headT);
+    headBack?.setAttribute('transform', headT);
+    if (t > st.nextBlink) { st.blinkEnd = t + 0.14; st.nextBlink = t + 2.4 + Math.random() * 3; }
+    const happy = t < st.blinkEnd || (h >= 0 && h < 1.3);
+    if (happy !== st.happy) { st.happy = happy; svg.classList.toggle('happy', happy); }
   }
   tick();
   return { happy: () => { st.hop = performance.now() / 1000; }, stop: () => { st.alive = false; } };
