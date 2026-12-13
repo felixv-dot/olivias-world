@@ -124,7 +124,7 @@ export function galaxyScreen(app, ctx) {
         b.classList.add('nope');
         const tip = el('div', 'soon', 'Coming soon! ✨');
         b.append(tip);
-        setTimeout(() => tip.remove(), 1400);
+        setTimeout(() => tip.remove(), 2600);
         return;
       }
       root.classList.add('leaving');
@@ -146,7 +146,7 @@ export function galaxyScreen(app, ctx) {
   const anim = animate(() => meAvatar.firstElementChild);
   meAvatar.onclick = () => anim.happy();
 
-  root.append(el('div', 'version', 'v2.2'));
+  root.append(el('div', 'version', 'v2.3'));
   // Daily gift: a present on the first visit of the day.
   setTimeout(() => {
     if (!root.isConnected) return;

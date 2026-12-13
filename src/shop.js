@@ -25,7 +25,7 @@ export function shopScreen(app, ctx) {
 
   let tab = ctx.params.tab || 'furniture';
   let toastT = null;
-  const say = (msg) => { toast.textContent = msg; toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 2200); };
+  const say = (msg) => { toast.textContent = msg; toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), Math.min(6000, 2500 + msg.length * 45)); };
 
   function drawTabs() {
     tabs.innerHTML = '';

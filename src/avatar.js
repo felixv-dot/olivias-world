@@ -251,10 +251,14 @@ function hat(look) {
       <circle class="o" cx="210" cy="62" r="26" fill="#FBF7EF"/><path class="ln" stroke-width="2" opacity=".3" d="M196 56 Q210 48 224 56 M198 70 Q210 76 222 70"/>`;
   }
   if (look.hat === 'earmuffs') {
-    return `<path d="M120 252 C110 84 310 84 300 252" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/>
-      <path d="M120 252 C110 84 310 84 300 252" fill="none" style="stroke:${v('accent2')}" stroke-width="10" stroke-linecap="round"/>
-      <circle class="o" cx="112" cy="262" r="34" fill="#FBF7EF"/><circle class="o" ${fill('accent2')} cx="112" cy="262" r="20"/>
-      <circle class="o" cx="308" cy="262" r="34" fill="#FBF7EF"/><circle class="o" ${fill('accent2')} cx="308" cy="262" r="20"/>`;
+    // band over the top of the head, fluffy cups over the ears (beside the face, below the eyes)
+    const band = 'M116 262 C90 26 330 26 304 262';
+    const cup = (cx) => `<circle class="o" cx="${cx}" cy="284" r="26" fill="#FBF7EF"/>
+      <circle class="o" ${fill('accent2')} cx="${cx}" cy="284" r="14"/>
+      <circle cx="${cx - 5}" cy="279" r="4" fill="#fff" opacity=".55"/>`;
+    return `<path d="${band}" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round" stroke-opacity=".75"/>
+      <path d="${band}" fill="none" style="stroke:${v('accent2')}" stroke-width="9" stroke-linecap="round"/>
+      ${cup(116)}${cup(304)}`;
   }
   return '';
 }
@@ -321,8 +325,11 @@ function sleeve(look, T, side) {
 
 const COLLARS = {
   sailor: () => `<path class="o" ${fill('accent')} d="M184 354 L210 380 L236 354 L258 366 L210 402 L162 366 Z"/>`,
-  hood: (look) => `<path class="o" ${fill('topShade')} d="M160 368 C156 338 186 324 210 334 C234 324 264 338 260 368 C248 360 234 356 224 358 L210 380 L196 358 C186 356 172 360 160 368 Z"/>
-    <path class="ln" stroke-width="1.6" opacity=".4" d="M176 350 Q192 340 204 344 M244 350 Q228 340 216 344"/>
+  // The hood lies on the shoulders in two soft halves, so the neck stays visible between them.
+  hood: (look) => `<path ${fill('skin')} d="M198 350 L210 376 L222 350 Z"/><path class="ln" stroke-width="2" opacity=".6" d="M198 352 L210 376 L222 352"/>
+    <path class="o" ${fill('topShade')} d="M156 370 C148 346 164 328 190 330 C195 340 197 350 200 360 L210 380 L194 364 C182 360 168 362 156 370 Z"/>
+    <path class="o" ${fill('topShade')} d="M264 370 C272 346 256 328 230 330 C225 340 223 350 220 360 L210 380 L226 364 C238 360 252 362 264 370 Z"/>
+    <path class="ln" stroke-width="1.6" opacity=".4" d="M166 350 Q178 338 190 338 M254 350 Q242 338 230 338"/>
     ${look.neck === 'none' ? `<path class="ln" style="stroke:${v('accent2')}" stroke-width="3.5" d="M201 372 Q198 398 197 424 M219 372 Q222 398 223 424"/>
     <rect class="o" style="fill:${v('accent2')};stroke-width:1.6" x="193" y="422" width="8" height="12" rx="3"/>
     <rect class="o" style="fill:${v('accent2')};stroke-width:1.6" x="219" y="422" width="8" height="12" rx="3"/>` : ''}`,

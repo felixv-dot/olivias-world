@@ -118,8 +118,9 @@ function toast(root, html, sub = '') {
   if (!root) return;
   const t = el('div', 'quest-toast', `<div>${html}</div>${sub ? `<div class="qt-sub">${sub}</div>` : ''}`);
   root.append(t);
-  setTimeout(() => t.classList.add('out'), 3600);
-  setTimeout(() => t.remove(), 4200);
+  const ms = Math.min(8000, Math.max(5000, 2500 + (html + sub).replace(/<[^>]+>/g, '').length * 45));
+  setTimeout(() => t.classList.add('out'), ms);
+  setTimeout(() => t.remove(), ms + 600);
 }
 
 // ---------- code lock ----------

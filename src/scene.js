@@ -276,6 +276,7 @@ export function sceneScreen(app, ctx, def) {
         if (!start.moved) {
           if (!it.def.character && story.onItemTap(api, def.id, it)) { sfx.tap(); return; }
           if (it.def.onTap) { sfx.tap(); it.def.onTap(it, api); }
+          else if (!it.def.star) { sfx.tap(); it.el.classList.remove('boing'); void it.el.offsetWidth; it.el.classList.add('boing'); } // every tap gets an answer
           return;
         }
         if (!canDrag) return;
@@ -362,7 +363,9 @@ export function sceneScreen(app, ctx, def) {
     fx.append(b);
     const half = b.offsetWidth / 2;
     b.style.left = Math.max(half + 12, Math.min(W - half - 12, x)) + 'px';
-    later(() => b.remove(), 1700);
+    // long enough to read: ~2.5 s for a short word, more for longer text (at most 6.5 s)
+    const plain = String(text).replace(/<[^>]+>/g, '');
+    later(() => { b.classList.add('out'); later(() => b.remove(), 360); }, Math.min(6500, Math.max(2500, 1200 + plain.length * 60)));
   }
   function sparkle(x, y, glyphs = ['✨', '⭐', '✨', '💫']) {
     for (let i = 0; i < 7; i++) {

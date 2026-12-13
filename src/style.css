@@ -22,8 +22,12 @@ html, body {
   touch-action: manipulation;
 }
 #app { width: 100vw; height: 100vh; height: 100dvh; position: relative; }
-.screen { position: absolute; inset: 0; display: flex; animation: screen-in 0.35s ease-out; }
-@keyframes screen-in { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: none; } }
+.screen { position: absolute; inset: 0; display: flex; animation: screen-in 0.18s ease-out; }
+@keyframes screen-in { from { opacity: 0.4; } to { opacity: 1; } }
+/* iPhone: no copy/save pop-up on long press, no grey flash on tap */
+html { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+/* every button answers the finger right away */
+.tb-btn:active, .chip:active, .decor-card:active, .photo-card:active, .coin-badge:active, .planet:active .planet-art { transform: scale(0.94); }
 button { font-family: inherit; }
 
 /* ---------- shared bits ---------- */
@@ -195,13 +199,15 @@ button { font-family: inherit; }
 .bubble {
   position: absolute; transform: translate(-50%, -100%); white-space: nowrap;
   background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 22px;
-  padding: 10px 20px; font-size: 30px; font-weight: 500; animation: bubble 1.7s ease-out forwards;
+  padding: 10px 20px; font-size: 30px; font-weight: 500; animation: bubble-in 0.22s ease-out both;
 }
 .bubble::after {
   content: ''; position: absolute; left: 50%; bottom: -14px; width: 20px; height: 20px; margin-left: -10px;
   background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg);
 }
-@keyframes bubble { 0% { opacity: 0; transform: translate(-50%, -80%) scale(0.6); } 12% { opacity: 1; transform: translate(-50%, -100%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -120%); } }
+@keyframes bubble-in { 0% { opacity: 0; transform: translate(-50%, -80%) scale(0.6); } 100% { opacity: 1; transform: translate(-50%, -100%) scale(1); } }
+.bubble.out { animation: bubble-out 0.35s ease-in forwards; }
+@keyframes bubble-out { from { opacity: 1; transform: translate(-50%, -100%); } to { opacity: 0; transform: translate(-50%, -120%); } }
 .spark { position: absolute; font-size: 40px; transform: translate(-50%, -50%); animation: spark 0.9s ease-out forwards; }
 @keyframes spark { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4); opacity: 0; } }
 
@@ -599,3 +605,4 @@ body { -webkit-touch-callout: none; }
 .wheel-spin { animation: sunspin 24s linear infinite; }
 .scene-light.iso { background: radial-gradient(ellipse 120% 95% at 50% 45%, transparent 60%, rgba(46, 34, 80, 0.16) 100%); }
 .scene-light.iso::after { opacity: 0.05; }
+.item.boing { transform-origin: 50% 100%; }
