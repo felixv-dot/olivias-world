@@ -146,7 +146,7 @@ export function galaxyScreen(app, ctx) {
   const anim = animate(() => meAvatar.firstElementChild);
   meAvatar.onclick = () => anim.happy();
 
-  root.append(el('div', 'version', 'v2.4'));
+  root.append(el('div', 'version', 'v2.5'));
   // Daily gift: a present on the first visit of the day.
   setTimeout(() => {
     if (!root.isConnected) return;

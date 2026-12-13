@@ -606,3 +606,11 @@ body { -webkit-touch-callout: none; }
 .scene-light.iso { background: radial-gradient(ellipse 120% 95% at 50% 45%, transparent 60%, rgba(46, 34, 80, 0.16) 100%); }
 .scene-light.iso::after { opacity: 0.05; }
 .item.boing { transform-origin: 50% 100%; }
+
+/* characters breathe and hop with GPU transforms (no redraws) */
+svg.avatar.breathing { transform-origin: 50% 98%; animation: breathe 3.2s ease-in-out infinite; will-change: transform; }
+svg.avatar.breathing.hopping { animation: av-hop 0.6s ease-out, breathe 3.2s ease-in-out 0.6s infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.006, 1.014); } }
+@keyframes av-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(var(--hop, -30px)) scale(1.02, 0.99); } }
+/* the moment you tap to go somewhere: dim and ignore further taps until the next screen is ready */
+#app.switching::after { content: ''; position: fixed; inset: 0; z-index: 10000; background: rgba(42, 35, 80, 0.28); }

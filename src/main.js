@@ -35,6 +35,19 @@ function go(name, params = {}) {
   const now = performance.now();
   if (key === lastGo.key && now - lastGo.at < 500) return;
   lastGo = { key, at: now };
+  // Answer the tap right away (the screen dims), then build the next screen on the next frame.
+  if (!app.firstElementChild) { open(name, params); return; }
+  const first = !pending;
+  pending = { name, params }; // if two arrive at once, the last one wins
+  if (!first) return;
+  app.classList.add('switching');
+  let done = false;
+  const run = () => { if (done) return; done = true; const p = pending; pending = null; app.classList.remove('switching'); open(p.name, p.params); };
+  requestAnimationFrame(() => setTimeout(run, 0));
+  setTimeout(run, 120); // frames can be paused (background tab): don't wait for them
+}
+let pending = null;
+function open(name, params) {
   try { current?.destroy?.(); } catch (e) { console.error('leaving screen failed', e); }
   app.innerHTML = '';
   try {

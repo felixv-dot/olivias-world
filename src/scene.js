@@ -316,7 +316,7 @@ export function sceneScreen(app, ctx, def) {
         if (def.onCharacterTap?.(api, i)) return;
         i.anim.happy();
         const newFriend = c.say && befriend(def.id + ':' + c.id);
-        if (newFriend) coinFloat(5, i.x + i.w / 2, i.y - 70);
+        if (newFriend) coinFloat(5, i.x + i.w / 2, i.y - 160);
         if (story.onTalk(api, def.id, c.id)) return;
         if (newFriend) bubble(i.x + i.w / 2, i.y - 6, 'New friend sticker! 📖');
         else if (c.say) bubble(i.x + i.w / 2, i.y - 6, c.say[Math.floor(Math.random() * c.say.length)]);
