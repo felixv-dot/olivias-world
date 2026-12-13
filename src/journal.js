@@ -2,6 +2,7 @@
 import { el, coinBadge } from './ui.js';
 import { story, activeQuests, doneQuests, currentStep } from './story.js';
 import { QUESTS, PIECES } from './quests.js';
+import { gateWaiting, academyOpen, riddleChallenge, GOAL } from './academy-gate.js';
 
 export function journalScreen(app, ctx) {
   const back = ctx.params.back || ['galaxy'];
@@ -32,6 +33,11 @@ export function journalScreen(app, ctx) {
     card.title = 'Go there';
     list.append(card);
   }
+  if (gateWaiting()) {
+    const gate = el('div', 'quest-card active gate', `<div class="qc-title">🏰 The Gates of Magic Academy</div><div class="qc-hint">Solve ${GOAL} riddles in 5 minutes to open the new planet. Tap to start!</div><div class="qc-meta"><span>🧩 ${GOAL} riddles</span><span>⏱️ 5:00</span><span>+100 🪙</span></div>`);
+    gate.onclick = () => riddleChallenge(root, { onOpen: () => ctx.go('scene', { id: 'academy' }) });
+    list.insertBefore(gate, list.children[1] || null);
+  } else if (academyOpen()) list.append(el('div', 'quest-card done', '<div class="qc-title">✓ The Gates of Magic Academy</div>'));
   const notes = story().notes;
   if (notes.length) {
     list.append(el('h2', '', 'Torn notes'));

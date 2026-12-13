@@ -5,6 +5,7 @@ import { render } from './avatar.js';
 import { renderPet } from './pets.js';
 import { earn } from './economy.js';
 import { QUESTS, PIECES } from './quests.js';
+import { gateInvite, gateWaiting } from './academy-gate.js';
 
 // state.story = { q: { questId: stepIndex | 'done' }, pieces: ['p1', …], notes: { digit } }
 export function story() {
@@ -178,7 +179,10 @@ async function advance(api, q, sceneId) {
   const sm = api.get('starmap');
   if (sm) api.setArt(sm);
   await pieceReward(api.root, st.pieces.length, q.coins || 0);
-  if (q.finale) await dialogue(api.root, { icon: '🌟', name: 'The Star Map', lines: q.finale });
+  if (q.finale) {
+    await dialogue(api.root, { icon: '🌟', name: 'The Star Map', lines: q.finale });
+    if (gateWaiting()) gateInvite(api.root, { onOpen: () => api.go('scene', { id: 'academy' }) });
+  }
   announceNew(api);
 }
 

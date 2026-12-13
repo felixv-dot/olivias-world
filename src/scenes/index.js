@@ -22,9 +22,16 @@ import { SPRINGS } from './springs.js';
 import { FUNFAIR } from './funfair.js';
 import { KITCHEN } from './kitchen.js';
 import { ATTIC } from './attic.js';
+import { ACADEMY_MAP } from './academy-map.js';
+import { HALL } from './hall.js';
+import { POTIONS } from './potions.js';
+import { LIBRARY } from './library.js';
+import { TOWER } from './tower.js';
+import { GARDEN } from './garden.js';
 
 export const SCENES = {
   sunny: MAP, home: ROOM, kitchen: KITCHEN, attic: ATTIC, cafe: CAFE, beach: BEACH, park: PARK, boutique: BOUTIQUE, gym: GYM, games: GAMES,
   salon: SALON, petshop: PETSHOP, studio: STUDIO, funfair: FUNFAIR, bakery: BAKERY, workshop: WORKSHOP,
+  academy: ACADEMY_MAP, hall: HALL, potions: POTIONS, library: LIBRARY, tower: TOWER, garden: GARDEN,
   winter: WINTER_MAP, cabin: CABIN, market: MARKET, rink: RINK, hill: HILL, lookout: LOOKOUT, springs: SPRINGS,
 };

@@ -205,3 +205,28 @@ div.coin-badge { cursor: default; }
 .modal canvas, .modal .sky-game { touch-action: none; }
 .quest-toast { pointer-events: none; }
 .shop-grid, .album-body, .journal-body { min-height: 0; } /* flex children must be allowed to shrink, or they never scroll */
+
+/* ---------- Magic Academy gate & riddle challenge ---------- */
+.gate-card { max-width: min(560px, 92vw); text-align: center; }
+.gate-castle { font-size: 54px; line-height: 1.1; animation: gift-wiggle 1.6s ease-in-out infinite; }
+.gate-castle.big { font-size: 72px; }
+.gate-goal { font-size: 20px; background: #FFF6D6; border-radius: 14px; padding: 8px 12px; }
+.challenge { width: min(620px, 94vw); }
+.ch-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; margin: 0 30px 6px 0; }
+.ch-clock { font-weight: 700; font-variant-numeric: tabular-nums; background: #EFEAFB; padding: 4px 12px; border-radius: 999px; }
+.ch-clock.hurry { background: #FFE2C8; color: #B5501E; animation: boing 1s ease-in-out infinite; }
+.ch-bar { height: 10px; background: #EFEAFB; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+.ch-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #9EDDD4, #B79CF0); transition: width 0.3s; }
+.ch-q { font-size: 21px; font-weight: 600; min-height: 3.2em; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+.ch-opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 6px; }
+.ch-opt { font-size: 18px; padding: 12px; }
+.ch-opt.right { background: #BFEFE2; box-shadow: 0 3px 0 #7FCFC4; }
+.ch-opt.wrong { background: #FFD9CC; box-shadow: 0 3px 0 #E8A48C; }
+.ch-note { min-height: 1.4em; font-weight: 500; color: #7A64B0; }
+.planet.calling .planet-art { animation: boing 1.6s ease-in-out infinite; }
+.planet.calling .lock { content: ''; }
+.quest-card.gate { border-left-color: #B79CF0; background: linear-gradient(90deg, #F3EEFF, #fff); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .gate-castle { font-size: 38px; } .gate-card p { margin: 4px 0; } .gate-goal { font-size: 16px; padding: 4px 10px; }
+  .ch-q { font-size: 16px; min-height: 2.6em; } .ch-opts { flex-direction: row; flex-wrap: wrap; } .ch-opt { flex: 1 1 30%; font-size: 14px; padding: 8px; }
+}

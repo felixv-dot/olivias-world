@@ -3,6 +3,8 @@ import { render, animate } from './avatar.js';
 import { getLook, activeChar } from './state.js';
 import { el, starBadge, coinBadge, rotateHint } from './ui.js';
 import { dailyGift } from './economy.js';
+import { academyOpen, gateWaiting, gateInvite } from './academy-gate.js';
+import { session } from './state.js';
 import { installTip } from './mobile.js';
 import { openSettings } from './settings.js';
 
@@ -43,7 +45,7 @@ const PLANETS = [
       <path d="M100 110 v40 M82 120 l36 20 M118 120 l-36 20" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`),
   },
   {
-    id: 'magic', name: 'Magic Academy', x: 80, y: 74, size: 18,
+    id: 'magic', scene: 'academy', name: 'Magic Academy', x: 80, y: 74, size: 18,
     svg: planetSvg('magic', '#9B7FD4', '#E0D2FF', '#5A4596', `
       <path d="M70 150 V110 L80 96 L90 110 V150 Z M110 150 V100 L122 82 L134 100 V150 Z" fill="#4B3A7A" stroke="${INK}" stroke-width="2"/>
       <circle cx="60" cy="70" r="3" fill="#FFF3B0"/><circle cx="140" cy="60" r="4" fill="#FFF3B0"/><circle cx="100" cy="50" r="2.5" fill="#FFF3B0"/>`, '#C9B8F2'),
@@ -109,8 +111,10 @@ export function galaxyScreen(app, ctx) {
   head.append(el('div', 'logo', "Olivia's World"), headRight);
   root.append(head, el('div', 'galaxy-title', 'Choose a planet'));
 
-  for (const p of PLANETS) {
-    const b = el('button', 'planet' + (p.open ? ' open' : ' locked'));
+  const flyTo = (b, id) => { root.classList.add('leaving'); b.classList.add('zoom'); setTimeout(() => ctx.go('scene', { id }), 650); };
+  for (const p0 of PLANETS) {
+    const p = p0.id === 'magic' ? { ...p0, open: academyOpen() } : p0;
+    const b = el('button', 'planet' + (p.open ? ' open' : ' locked') + (p.id === 'magic' && gateWaiting() ? ' calling' : ''));
     b.style.left = p.x + '%';
     b.style.top = p.y + '%';
     b.style.setProperty('--size', p.size + 'vmin');
@@ -118,6 +122,7 @@ export function galaxyScreen(app, ctx) {
     b.innerHTML = `<div class="planet-art">${p.svg}</div>${p.open ? '' : '<div class="lock">🔒</div>'}<div class="planet-name">${p.name}</div>`;
     b.setAttribute('aria-label', p.name + (p.open ? '' : ' (coming soon)'));
     b.onclick = () => {
+      if (!p.open && p.id === 'magic' && gateWaiting()) { gateInvite(root, { onOpen: () => ctx.go('scene', { id: 'academy' }) }); return; }
       if (!p.open) {
         b.classList.remove('nope');
         void b.offsetWidth;
@@ -127,9 +132,7 @@ export function galaxyScreen(app, ctx) {
         setTimeout(() => tip.remove(), 2600);
         return;
       }
-      root.classList.add('leaving');
-      b.classList.add('zoom');
-      setTimeout(() => ctx.go('scene', { id: p.id }), 650);
+      flyTo(b, p.scene || p.id);
     };
     root.append(b);
   }
@@ -146,7 +149,12 @@ export function galaxyScreen(app, ctx) {
   const anim = animate(() => meAvatar.firstElementChild);
   meAvatar.onclick = () => anim.happy();
 
-  root.append(el('div', 'version', 'v2.5'));
+  root.append(el('div', 'version', 'v2.6'));
+  // The Star Map is complete but the academy is still closed: invite them once per visit to the game.
+  if (gateWaiting() && !session.gateShown) {
+    session.gateShown = true;
+    setTimeout(() => { if (root.isConnected && !root.querySelector('.modal')) gateInvite(root, { onOpen: () => ctx.go('scene', { id: 'academy' }) }); }, 700);
+  }
   // Daily gift: a present on the first visit of the day.
   setTimeout(() => {
     if (!root.isConnected) return;

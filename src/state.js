@@ -19,6 +19,7 @@ function economyDefaults(s) {
   s.friends ||= [];
   s.photos ||= [];
   s.daily ||= { day: '', fed: 0 };
+  s.academyWeather ||= 'stars';
   return s;
 }
 

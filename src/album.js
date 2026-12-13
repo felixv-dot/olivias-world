@@ -6,7 +6,7 @@ import { renderPet } from './pets.js';
 import { SCENES } from './scenes/index.js';
 
 const TABS = [['stamps', '🗺️ Places'], ['friends', '🧑‍🤝‍🧑 Friends'], ['stars', '⭐ Stars'], ['photos', '📷 Photos']];
-const planetOf = (d) => (d.back?.[1]?.id === 'winter' || d.weather?.key === 'winterWeather' ? 'Winter Planet' : 'Sunny Planet');
+const planetOf = (d) => (d.back?.[1]?.id === 'academy' || d.weather?.key === 'academyWeather' ? 'Magic Academy' : d.back?.[1]?.id === 'winter' || d.weather?.key === 'winterWeather' ? 'Winter Planet' : 'Sunny Planet');
 const places = () => Object.values(SCENES).filter((d) => !d.isMap);
 // Name: from a line like "I'm Grandpa Ole", else from the id.
 const nameOf = (c) => c.name || (c.say || []).map((l) => l.match(/I'm ((?:[A-Z][a-z]+ ?){1,2})/)?.[1]?.trim()).find(Boolean) || c.id.replace(/\d+$/, '').replace(/^./, (m) => m.toUpperCase());
@@ -44,8 +44,8 @@ export function albumScreen(app, ctx) {
     if (tab === 'stamps') {
       const all = places();
       count.textContent = `${all.filter((d) => state.stamps.includes(d.id)).length}/${all.length} stamps`;
-      for (const planet of ['Sunny Planet', 'Winter Planet']) {
-        const g = section(planet === 'Sunny Planet' ? '☀️ Sunny Planet' : '❄️ Winter Planet');
+      for (const planet of ['Sunny Planet', 'Winter Planet', 'Magic Academy']) {
+        const g = section({ 'Sunny Planet': '☀️ Sunny Planet', 'Winter Planet': '❄️ Winter Planet', 'Magic Academy': '🏰 Magic Academy' }[planet]);
         for (const d of all.filter((x) => planetOf(x) === planet)) {
           const got = state.stamps.includes(d.id);
           const s = el('div', 'stamp' + (got ? ' got' : ''), `<div class="stamp-emoji">${got ? emojiOf(d.title) : '?'}</div><div class="stamp-name">${got ? plain(d.title) : '???'}</div>`);
@@ -121,4 +121,5 @@ const KNOWN_STARS = ['home-toybox', 'home-cushion', 'cafe-plant', 'cafe-chair', 
   'boutique-fitting', 'boutique-box', 'gym-locker', 'gym-mat', 'games-ttt', 'games-memory', 'salon-style', 'salon-towels',
   'petshop-tank', 'petshop-sack', 'studio-painting', 'studio-canvases', 'funfair-cans', 'funfair-hay', 'cabin-chair', 'cabin-present',
   'market-crate', 'market-cookie', 'rink-bench', 'rink-goals', 'hill-snowman', 'hill-tree', 'lookout-sky', 'lookout-blanket',
-  'bakery-sack', 'bakery-cake', 'workshop-crate', 'workshop-robot', 'springs-sled', 'springs-soak'];
+  'bakery-sack', 'bakery-cake', 'workshop-crate', 'workshop-robot', 'springs-sled', 'springs-soak',
+  'hall-crystal', 'hall-bench', 'potions-brew', 'potions-shelf', 'library-spines', 'library-ladder', 'tower-planets', 'tower-cushion', 'garden-dragon', 'garden-nest'];

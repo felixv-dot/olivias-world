@@ -90,6 +90,6 @@ export const QUESTS = [
     ],
     finale: ['The Star Map glows… all six pieces fit together! 🌟',
       'A planet no one has ever seen shines in the corner of the map: MAGIC ACADEMY. 🏰✨',
-      'Chapter 1 complete! Your adventure continues in Chapter 2… coming soon!'],
+      'Chapter 1 complete! To open its gates, solve 20 riddles in 5 minutes — find Magic Academy in the galaxy! 🧩'],
   },
 ];
