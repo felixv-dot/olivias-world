@@ -28,10 +28,23 @@ const SCREENS = {
   scene: (root, ctx) => sceneScreen(root, ctx, SCENES[ctx.params.id]),
 };
 
+let lastGo = { key: '', at: 0 };
 function go(name, params = {}) {
-  current?.destroy?.();
+  // the same screen twice in a row (a double tap) only opens once
+  const key = name + JSON.stringify(params);
+  const now = performance.now();
+  if (key === lastGo.key && now - lastGo.at < 500) return;
+  lastGo = { key, at: now };
+  try { current?.destroy?.(); } catch (e) { console.error('leaving screen failed', e); }
   app.innerHTML = '';
-  current = SCREENS[name](app, { go, params });
+  try {
+    current = SCREENS[name](app, { go, params });
+  } catch (e) {
+    // never leave the player on an empty screen
+    console.error('opening screen failed', name, params, e);
+    app.innerHTML = '';
+    current = name === 'galaxy' ? null : SCREENS.galaxy(app, { go, params: {} });
+  }
 }
 
 // Resume the last player (account or guest); otherwise show the welcome screen.

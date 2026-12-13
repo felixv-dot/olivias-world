@@ -13,7 +13,39 @@ export function setupMobile() {
   document.addEventListener('contextmenu', (e) => { if (touch) e.preventDefault(); });
   // Keep the page from scrolling under the game.
   // Lists that can scroll (shop, album, journal, decorate drawer, popups…) still scroll.
-  document.addEventListener('touchmove', (e) => { if (e.cancelable && (e.target.closest?.('canvas, .scene-wrap') || !inScroller(e.target))) e.preventDefault(); }, { passive: false });
+  // A finger that wiggles a few pixels is still a tap: don't cancel those moves, or iPhone Safari drops the button's click.
+  document.addEventListener('touchmove', (e) => {
+    if (!e.cancelable) return;
+    const t = e.touches[0];
+    if (tapStart && t && Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y) < 14 && tapStart.button) return;
+    if (e.target.closest?.('canvas, .scene-wrap') || !inScroller(e.target)) e.preventDefault();
+  }, { passive: false });
+  setupTapSafetyNet();
+}
+
+// ---------- every button answers a tap ----------
+// If the phone forgets to send "click" after a clean tap on a button, send it ourselves (once).
+const TAPPABLE = 'button, .planet, [role="button"], .dialog, .photo-card, .quest-card';
+let tapStart = null;
+function setupTapSafetyNet() {
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    if (e.touches.length !== 1 || !t) { tapStart = null; return; }
+    tapStart = { x: t.clientX, y: t.clientY, at: performance.now(), button: e.target.closest?.(TAPPABLE) || null, clicked: false };
+  }, { passive: true, capture: true });
+  document.addEventListener('click', () => { if (tapStart) tapStart.clicked = true; }, true);
+  document.addEventListener('touchend', (e) => {
+    const s = tapStart;
+    const t = e.changedTouches[0];
+    if (!s?.button || !t) return;
+    if (Math.hypot(t.clientX - s.x, t.clientY - s.y) > 14 || performance.now() - s.at > 900) return;
+    const btn = s.button;
+    setTimeout(() => {
+      if (s.clicked || !btn.isConnected || btn.disabled) return;
+      s.clicked = true;
+      btn.click();
+    }, 380);
+  }, { passive: true, capture: true });
 }
 
 // Is the touch inside something that can actually scroll (up/down or sideways)?
